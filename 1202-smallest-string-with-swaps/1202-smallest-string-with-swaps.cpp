@@ -1,72 +1,61 @@
-class Solution {
-    vector<int>parent; 
+class DSU {
+    vector<int> parent, rank;
+
 public:
-    
-    int findParent(int n){
-        if(parent[n]==n){
-            return n; 
-        }
-        return parent[n] = findParent(parent[n]); 
+    DSU(int n) : parent(n), rank(n) { iota(parent.begin(), parent.end(), 0); }
+
+    int find(int x) {
+        // Path compression
+        while (parent[x] != x)
+            x = parent[x] = parent[parent[x]];
+        return x;
     }
-    
+
+    void unite(int x, int y) {
+        x = find(x), y = find(y);
+        if (x == y)
+            return;
+        // Union by rank
+        if (rank[x] < rank[y])
+            swap(x, y);
+        parent[y] = x;
+        if (rank[x] == rank[y])
+            rank[x]++;
+    }
+};
+
+class Solution {
+public:
     string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
-        
-        parent.resize(s.length());
-        map<int , set<int>>obj;
-        set<int>idx;
-        string ans=s;
-        
-        
-        for(int i=0; i<parent.size(); i++){
-            parent[i]=i;
+        int n = s.size();
+        DSU dsu(n);
+
+        // Connect indices
+        for (auto& pair : pairs)
+            dsu.unite(pair[0], pair[1]);
+
+        vector<int> root(n);
+        vector<string> groups(n);
+
+        // Group characters by their root
+        for (int i = 0; i < n; i++) {
+            root[i] = dsu.find(i);
+            groups[root[i]] += s[i];
         }
-        
-        for(int i=0; i<pairs.size(); i++){
-            int u = pairs[i][0];
-            int v = pairs[i][1];
-            int fx = findParent(u);
-            int fy = findParent(v);
-            
-            if(fx!=fy){
-                parent[fy]=fx; 
-            }
-                 
+
+        // Sort each group in descending order (so we can pop the smallest from
+        // the back)
+        for (auto& chars : groups) {
+            sort(chars.begin(), chars.end(), greater<char>());
         }
-        for(int i=0; i<pairs.size(); i++){
-            
-            int u = pairs[i][0];
-            int v = pairs[i][1];
-            
-            int fx = findParent(u);
-            obj[fx].insert(u);
-            obj[fx].insert(v);
-              
+
+        // Reconstruct the string
+        for (int i = 0; i < n; i++) {
+            s[i] =
+                groups[root[i]].back(); // Get the smallest available character
+            groups[root[i]].pop_back(); // Remove it from the group
         }
-        
-        for(auto it = obj.begin(); it!=obj.end(); it++){
-            
-            idx = it->second;
-            vector<pair<char,int>>t; 
-            auto index=idx.begin(); 
-            
-            for(index=idx.begin(); index!=idx.end(); index++){
-                 
-                 int pos = *index;
-                 char ch = s[pos]; 
-                 t.push_back({ch,pos}); 
-            }
-            
-            sort(t.begin() , t.end()); 
-            index=idx.begin(); 
-            
-            for(int i=0; i<t.size(); i++){ 
-                 
-                ans[*index] = t[i].first;
-                index++; 
-            } 
-        
-        }
-       
-        return ans;
+
+        return s;
     }
 };
