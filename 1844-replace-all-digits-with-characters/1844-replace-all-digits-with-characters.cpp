@@ -1,15 +1,12 @@
 class Solution {
 public:
     string replaceDigits(string s) {
-
-        for(int i=1; i<s.size(); i+=2){
-            int x = s[i] - '0';
-            char c = s[i-1];
-
-            s[i] = c + x;
-
+        // Iterate through odd indices (the digit positions)
+        for (size_t i = 1; i < s.size(); i += 2) {
+            // Shift the previous letter by the digit value
+            // s[i] is ASCII '0' + digit, so adding it and subtracting '0' gives the shift
+            s[i] += s[i - 1] - '0';
         }
-
         return s;
     }
 };
