@@ -1,4 +1,5 @@
 class Solution {
+/*
 private:
     int countUpDown(vector<vector<int>>& grid, bool isInv) {
         int rows = grid.size(), cols = grid[0].size();
@@ -33,5 +34,32 @@ public:
     int countPyramids(vector<vector<int>>& grid) {
         // Count upright △ (bottom-up) and inverted ▽ (top-down)
         return countUpDown(grid, false) + countUpDown(grid, true);
+    }
+*/
+
+private:
+    int countPyr(vector<vector<int>>grid){
+        int m = grid.size(), n = grid[0].size(), res = 0;
+
+        for(int r=1; r<m; r++){
+            for(int c=1; c<n-1; c++){
+                if(grid[r][c] && grid[r-1][c]){
+                    grid[r][c] = min(grid[r-1][c-1], grid[r-1][c+1]) +1;
+                    res += grid[r][c] - 1;
+                }
+            }
+        }
+        return res;
+    }
+
+public:
+    int countPyramids(vector<vector<int>>& grid) {
+        int ans = countPyr(grid);
+
+        reverse(begin(grid), end(grid));
+
+        ans += countPyr(grid);
+
+        return ans;
     }
 };
