@@ -1,5 +1,6 @@
 class Solution {
 public:
+/*
     int longestArithmetic(vector<int>& nums) {
         int n = nums.size();
         int m = n + 1;
@@ -43,4 +44,38 @@ public:
         // ans is number of differences; convert to number of elements
         return min(ans, n - 1) + 1;
     }
+*/
+
+    int longestArithmetic(vector<int>& nums) {
+        int n = nums.size();
+        int res = 3;
+        int len = 2;
+
+        for(int i=2; i<n; i++){
+            if(nums[i] - nums[i-1] == nums[i-1] - nums[i-2]) len++;
+            else len = 2;
+
+            res = max(res, min(len+1, n));
+        }
+
+        for(int i=1; i+1<n; i++){
+            int gap = nums[i+1] - nums[i-1];
+
+            if(gap % 2 != 0) continue;
+
+            int diff = gap/2;
+
+            if(nums[i] == nums[i-1] + diff) continue;
+
+            int leftLen = 1;
+            for(int l=i-1; l>=1 && nums[l] - nums[l-1] == diff; l--) leftLen++;
+
+            int rightLen = 1;
+            for(int r=i+1; r+1<n && nums[r+1] - nums[r] == diff; r++) rightLen++;
+
+            res = max(res, leftLen + 1 + rightLen);
+        }
+        return res;
+    }
+
 };
