@@ -32,7 +32,7 @@ public:
     }
 */
 
-
+/*
 private:
     int n;
     long long memo[1001];
@@ -73,4 +73,37 @@ public:
 
         return solve(0, k, pfnum, pfcost);
     }
+*/
+public:
+    long long minimumCost(vector<int>& nums, vector<int>& cost, int k){
+        int n = nums.size();
+        vector<int> pfnum(n);
+        vector<int> pfcost(n);
+
+        pfnum[0] = nums[0];
+        pfcost[0] = cost[0];
+
+        for(int idx=1;idx<n;idx++){
+            pfnum[idx] = pfnum[idx -1] + nums[idx];
+            pfcost[idx] = pfcost[idx -1] + cost[idx];
+        }
+        
+        long long dp[1001];
+        dp[n] = 0;
+
+        for(int l=n-1; l>=0; l--){
+            long long best = LLONG_MAX;
+            long long costSumTillL = (l > 0) ? pfcost[l-1] : 0;
+            long long costSumLtoN = pfcost[n-1] - costSumTillL;
+
+            for(int r=l;r<n;r++){
+                long long subArrCostSum_lr = pfcost[r] - costSumTillL;
+                long long curSubArrCost = (pfnum[r] * subArrCostSum_lr) + (k * costSumLtoN);
+                best = min(best, curSubArrCost + dp[r + 1]);
+            }
+            dp[l] = best;
+        }
+        return dp[0];
+    }
+
 };
