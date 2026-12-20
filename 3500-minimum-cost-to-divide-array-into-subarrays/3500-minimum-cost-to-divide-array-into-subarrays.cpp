@@ -1,4 +1,5 @@
 class Solution {
+/*
 public:
     long long minimumCost(vector<int>& nums, vector<int>& cost, int k) {
         int n = nums.size();
@@ -28,5 +29,48 @@ public:
         }
 
         return dp[n];
+    }
+*/
+
+
+private:
+    int n;
+    long long memo[1001];
+
+    long long solve(int l, int k, vector<long long>& pfnum, vector<long long>& pfcost) {
+        if (l == n) return 0; // Base case
+
+        if(memo[l] != -1) return memo[l];
+        
+        long long best = LLONG_MAX;
+        long long costSumTillL = (l > 0) ? pfcost[l-1] : 0; // [0..l] cost sum
+        long long costSumFromLToN = pfcost[n-1] - costSumTillL; // [l..n-1] cost sum
+
+        for (int r = l; r < n; r++) {
+            long long subArrCostSum_lr = pfcost[r] - costSumTillL; // [l..r] cost sum
+            long long curSubArrCost = (pfnum[r] * subArrCostSum_lr) + (k * costSumFromLToN); // X * Y
+
+            best = min(best, curSubArrCost + solve(r+1, k, pfnum, pfcost));
+            
+        }
+        return memo[l] = best;
+    }
+ 
+public:
+    long long minimumCost(vector<int>& nums, vector<int>& cost, int k) {
+        n = nums.size();
+
+        vector<long long> pfnum(n), pfcost(n);
+        pfnum[0] = nums[0];
+        pfcost[0] = cost[0];
+
+        for (int idx = 1; idx < n; idx++) {
+            pfnum[idx] = pfnum[idx - 1] + nums[idx];
+            pfcost[idx] = pfcost[idx - 1] + cost[idx];
+        }
+
+        memset(memo, -1, sizeof(memo));
+
+        return solve(0, k, pfnum, pfcost);
     }
 };
